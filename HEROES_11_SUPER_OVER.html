@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HEROES 11</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f4f6;font-family:Arial}header{padding:22px;background:#111c30}h1{margin:0;color:#f6bd42}main{max-width:900px;margin:auto;padding:14px}.card,.match{background:#16233c;border:1px solid #293957;border-radius:16px;padding:16px;margin:13px 0}h2{margin:0 0 14px}label{display:block;margin:10px 0 5px;color:#cbd5e1}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #40516f;background:#0c1729;color:white;font-size:16px}button{border:0;border-radius:9px;padding:11px;margin:5px 4px 3px 0;background:#f6bd42;color:#172033;font-weight:bold}button.secondary{background:#334766;color:white}button.danger{background:#9d3542;color:white}.status{background:#0c1729;padding:11px;border-radius:9px;margin-top:9px}.team{padding:10px;border:1px solid #344866;border-radius:10px;margin:8px 0}.player{display:inline-block;background:#263956;padding:5px 8px;border-radius:8px;margin:3px}.score{font-size:31px;color:#f6bd42;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.small{color:#aebbd0;font-size:13px}.profile-photo{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid #f6bd42;background:#0c1729;display:block;margin:8px 0}.scoretable{width:100%;border-collapse:collapse;margin-top:9px}.scoretable th,.scoretable td{padding:8px 5px;border-bottom:1px solid #344866;text-align:left;font-size:14px}.scoretable th{color:#f6bd42}@media(max-width:460px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><header><h1>🏏 HEROES 11</h1><p>Teams • Matches • Player Scorecard</p></header><main>
+<section class="card"><h2>Database Connection</h2><div id="connection" class="status">Connecting...</div></section>
+<section class="card"><h2>Create Team / टीम बनाएं</h2><label>Team name</label><input id="teamName" placeholder="Pindwara Kings"><label>Players (एक नाम प्रति लाइन)</label><textarea id="playerNames" rows="4" placeholder="Ritik&#10;Mohit&#10;Raj"></textarea><button id="saveTeam">Save Team</button><div id="teamMsg" class="status">टीम का नाम और खिलाड़ी भरें।</div></section>
+<section class="card"><h2>Teams / सभी टीमें</h2><div id="teams">Loading...</div></section>
+<section class="card"><h2>🏏 Team Profile & Statistics / टीम प्रोफाइल</h2><div id="teamProfiles">टीम का रिकॉर्ड लोड हो रहा है...</div></section>
+<section class="card"><h2>🏅 Team-wise Player Performance / टीम के खिलाड़ी प्रदर्शन</h2><div id="teamPlayerPerformance">टीम के खिलाड़ी-वार आँकड़े लोड हो रहे हैं...</div></section>
+<section class="card"><h2>🏅 Player Performance & Statistics / खिलाड़ी प्रदर्शन</h2><div id="playerStats">मैच के स्कोरकार्ड से खिलाड़ी के आँकड़े यहाँ दिखेंगे।</div></section>
+<section class="card"><h2>🏆 Player Rankings / खिलाड़ी रैंकिंग</h2><div id="playerRankings">खिलाड़ी-वार स्कोर दर्ज होने पर रैंकिंग यहाँ दिखेगी।</div></section>
+<section class="card"><h2>👤 Player Profile / खिलाड़ी प्रोफाइल</h2><div id="playerProfile">किसी खिलाड़ी का नाम चुनकर उसकी प्रोफाइल देखें।</div></section>
+<section class="card"><h2>Create Match / मैच बनाएं</h2><label>Team A</label><select id="teamA"><option value="">टीम चुनें</option></select><label>Team B</label><select id="teamB"><option value="">टीम चुनें</option></select><label>Overs</label><select id="overs"><option>5</option><option>10</option><option selected>20</option><option>50</option></select><button id="createMatch">Create Match</button><div id="matchMsg" class="status">दो टीमें चुनें।</div></section>
+<section class="card"><h2>Matches / Live Score & Scorecard</h2><div id="matches">Loading...</div></section>
+<section class="card"><h2>Match History / पुराने मैच</h2><div id="history">अभी कोई पुराना मैच नहीं है।</div></section>
+<section class="card"><h2>🏆 Points Table / अंक तालिका</h2><div id="pointsTable">अभी अंक तालिका उपलब्ध नहीं है।</div><p class="small">जीत = 2 अंक • हार = 0 अंक • टाई = 1-1 अंक। केवल पूरे हुए मैच गिने जाते हैं।</p></section>
+<section class="card"><h2>🏆 Tournament Management / टूर्नामेंट बनाएं</h2><label>Tournament name / टूर्नामेंट का नाम</label><input id="tournamentName" placeholder="Pindwara Premier League"><label>Teams / टीमें चुनें (एक से अधिक)</label><select id="tournamentTeams" multiple size="5"></select><p class="small">एक से अधिक टीम चुनने के लिए मोबाइल पर टीम के नाम पर टैप करें।</p><button id="saveTournament">Create Tournament</button><div id="tournamentMsg" class="status">टूर्नामेंट का नाम और टीमें चुनें।</div></section>
+<section class="card"><h2>🏆 Tournament Leaderboard / टूर्नामेंट लीडरबोर्ड</h2><div id="tournamentLeaderboard">टूर्नामेंट के मैचों के स्कोरकार्ड से ऑरेंज कैप और पर्पल कैप यहाँ दिखेंगी।</div></section>
+<section class="card"><h2>📋 My Tournaments / मेरे टूर्नामेंट</h2><div id="tournaments">अभी कोई टूर्नामेंट नहीं है।</div></section>
+<section class="card"><h2>📚 Season-wise Tournament History / पुराने विजेता</h2><div id="tournamentHistory">टूर्नामेंट इतिहास लोड हो रहा है...</div></section>
+<p class="small">नोट: खिलाड़ी-वार स्कोर के लिए हर मैच में बल्लेबाज और गेंदबाज चुनें। पुराने मैचों के पहले से दर्ज रन खिलाड़ी-वार बाँटे नहीं जा सकते।</p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,where,onSnapshot,doc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyD7vgHTjr2fs18peopbJ6IKDFdJawgXT4U",authDomain:"heroes-11-1aa88.firebaseapp.com",projectId:"heroes-11-1aa88",storageBucket:"heroes-11-1aa88.firebasestorage.app",messagingSenderId:"98330884539",appId:"1:98330884539:web:324ba7e080394f9f646c9e",measurementId:"G-KNY5ZQWYTH"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let uid=null,teams=[],matches=[],tournaments=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank=()=>({batters:{},bowlers:{}});
+signInAnonymously(auth).catch(e=>$("connection").textContent=e.message);
+onAuthStateChanged(auth,u=>{if(!u)return;uid=u.uid;$("connection").textContent="Firebase Connected • Guest Sign-in Active";listenTeams();listenMatches();listenTournaments();});
+function listenTeams(){onSnapshot(query(collection(db,"teams"),where("ownerId","==",uid)),s=>{teams=s.docs.map(d=>({id:d.id,...d.data()}));$("teams").innerHTML=teams.length?teams.map(t=>`<div class="team"><b>${esc(t.name)}</b><div>${(t.players||[]).map(p=>`<span class="player">${esc(p)}</span>`).join("")}</div></div>`).join(""):"अभी कोई टीम नहीं है।";renderTeamProfiles();["teamA","teamB"].forEach(id=>{let old=$(id).value;$(id).innerHTML='<option value="">टीम चुनें</option>'+teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");if(teams.some(t=>t.id===old))$(id).value=old;});let multi=$("tournamentTeams"),oldSelected=[...multi.selectedOptions].map(o=>o.value);multi.innerHTML=teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");[...multi.options].forEach(o=>{if(oldSelected.includes(o.value))o.selected=true;});});}
+function listenTournaments(){onSnapshot(query(collection(db,"tournaments"),where("ownerId","==",uid)),s=>{tournaments=s.docs.map(d=>({id:d.id,...d.data()}));renderTournaments();renderTournamentLeaderboard();renderTournamentHistory();renderTeamProfiles();},e=>$('tournaments').textContent=e.message);}
+
+function renderTournamentHistory(){
+ const host=$("tournamentHistory");if(!host)return;
+ const rows=tournaments.map(t=>{
+  const list=matches.filter(m=>m.tournamentId===t.id);
+  const finalMatch=list.find(m=>String(m.stage||"").toLowerCase()==="final"||String(m.stageName||"").toLowerCase()==="final");
+  if(!finalMatch||finalMatch.status!=="Finished")return null;
+  const result=String(finalMatch.result||"");
+  let champion=null;
+  if(result.includes(finalMatch.teamA))champion=finalMatch.teamA;
+  else if(result.includes(finalMatch.teamB))champion=finalMatch.teamB;
+  if(!champion)return null;
+  const runner=champion===finalMatch.teamA?finalMatch.teamB:finalMatch.teamA;
+  let year="Season";
+  const date=t.createdAt?.toDate?t.createdAt.toDate():null;
+  if(date)year=String(date.getFullYear());
+  else if(t.createdAt?.seconds)year=String(new Date(t.createdAt.seconds*1000).getFullYear());
+  return {year,name:t.name,champion,runner,finalResult:result,completed:list.filter(m=>m.status==="Finished").length};
+ }).filter(Boolean).sort((a,b)=>b.year.localeCompare(a.year)||a.name.localeCompare(b.name));
+ if(!rows.length){
+  host.innerHTML="अभी किसी टूर्नामेंट का फाइनल पूरा नहीं हुआ है। फाइनल पूरा होने पर विजेता का रिकॉर्ड यहाँ अपने-आप दिखेगा।";
+  return;
+ }
+ host.innerHTML=`<div style="overflow-x:auto"><table class="scoretable"><tr><th>Season</th><th>Tournament</th><th>🏆 Champion</th><th>🥈 Runner-up</th><th>Final Result</th><th>Completed</th></tr>${rows.map(r=>`<tr><td>${esc(r.year)}</td><td>${esc(r.name)}</td><td><b>${esc(r.champion)}</b></td><td>${esc(r.runner)}</td><td>${esc(r.finalResult)}</td><td>${r.completed}</td></tr>`).join("")}</table></div><p class="small">यह रिकॉर्ड आपके सेव किए गए टूर्नामेंट और उनके पूरे हुए फाइनल से अपने-आप बनता है। पुराने रिकॉर्ड हटाए नहीं जाते।</p>`;
+}
+
+function renderTournaments(){
+  const sorted=[...tournaments].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  $("tournaments").innerHTML=sorted.length?sorted.map(t=>`<div class="team">
+    <b>🏆 ${esc(t.name)}</b>
+    <div class="small">टीमें: ${(t.teams||[]).map(x=>esc(x.name)).join(", ")}</div>
+    <div class="small">स्थिति: ${esc(t.status||"Upcoming")}</div>
+    <button onclick="openTournament('${t.id}')">टूर्नामेंट खोलें</button>
+    <div id="tour-${t.id}" style="display:none;margin-top:12px">
+      <label>Team A</label><select id="ta-${t.id}"><option value="">टीम चुनें</option>${(t.teams||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
+      <label>Team B</label><select id="tb-${t.id}"><option value="">टीम चुनें</option>${(t.teams||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
+      <label>Overs</label><select id="ov-${t.id}"><option>5</option><option>10</option><option selected>20</option><option>50</option></select>
+      <button onclick="createTournamentMatch('${t.id}')">टूर्नामेंट मैच बनाएं</button>
+      <h3>📊 Tournament Points Table / अंक तालिका</h3><div id="tourstandings-${t.id}"></div><h3>मैच रिकॉर्ड</h3><div id="tourmatches-${t.id}"></div><hr><h3>🏆 Knockout Stage</h3><div id="bracket-${t.id}"></div><button onclick="generateSemifinals('${t.id}')">सेमीफाइनल बनाएं (Top 4)</button><button class="secondary" onclick="generateFinal('${t.id}')">फाइनल बनाएं</button><hr><section class="status" style="margin-top:16px"><h2>🏆 Tournament Winner / टूर्नामेंट विजेता</h2><div id="tournamentChampion-${t.id}">फाइनल पूरा होने पर विजेता यहाँ दिखेगा।</div></section>
+    </div></div>`).join(""):'अभी कोई टूर्नामेंट नहीं है।';
+}
+$("saveTournament").onclick=async()=>{let name=$("tournamentName").value.trim(),ids=[...$("tournamentTeams").selectedOptions].map(o=>o.value),chosen=teams.filter(t=>ids.includes(t.id)).map(t=>({id:t.id,name:t.name}));if(!name)return $("tournamentMsg").textContent="टूर्नामेंट का नाम लिखें।";if(chosen.length<2)return $("tournamentMsg").textContent="कम-से-कम 2 टीमें चुनें।";try{await addDoc(collection(db,"tournaments"),{name,teams:chosen,status:"Upcoming",ownerId:uid,createdAt:serverTimestamp()});$("tournamentName").value="";[...$("tournamentTeams").options].forEach(o=>o.selected=false);$("tournamentMsg").textContent="टूर्नामेंट सेव हो गया!";}catch(e){$("tournamentMsg").textContent=e.message;}};
+function listenMatches(){onSnapshot(query(collection(db,"matches"),where("ownerId","==",uid)),s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));renderMatches();renderHistory();renderPlayerStats();renderTournamentHistory();renderTeamProfiles();tournaments.forEach(t=>renderTournamentMatches(t.id));},e=>$("matches").textContent=e.message);}
+$("saveTeam").onclick=async()=>{let name=$("teamName").value.trim();if(!name)return $("teamMsg").textContent="टीम का नाम लिखें।";let players=$("playerNames").value.split("\n").map(x=>x.trim()).filter(Boolean);try{await addDoc(collection(db,"teams"),{name,players,ownerId:uid,createdAt:serverTimestamp()});$("teamName").value="";$("playerNames").value="";$("teamMsg").textContent="टीम सेव हो गई!";}catch(e){$("teamMsg").textContent=e.message;}};
+$("createMatch").onclick=async()=>{let a=teams.find(t=>t.id===$("teamA").value),b=teams.find(t=>t.id===$("teamB").value),overs=Number($("overs").value);if(!a||!b)return $("matchMsg").textContent="दोनों टीमें चुनें।";if(a.id===b.id)return $("matchMsg").textContent="दो अलग टीमें चुनें।";try{await addDoc(collection(db,"matches"),{teamAId:a.id,teamA:a.name,teamBId:b.id,teamB:b.name,overs,runs:0,wickets:0,balls:0,innings:1,status:"Live",innings1Scorecard:blank(),innings2Scorecard:blank(),ownerId:uid,createdAt:serverTimestamp()});$("matchMsg").textContent="मैच बन गया!";}catch(e){$("matchMsg").textContent=e.message;}};
+function teamFor(m,inn){let id=inn===2?m.teamBId:m.teamAId;return teams.find(t=>t.id===id)||{players:[]};}
+function opponentFor(m,inn){let id=inn===2?m.teamAId:m.teamBId;return teams.find(t=>t.id===id)||{players:[]};}
+function playerNames(team){let raw=Array.isArray(team?.players)?team.players:[];return [...new Set(raw.map(p=>typeof p==="string"?p:(p?.name||p?.playerName||"")).map(x=>String(x).trim()).filter(Boolean).filter(x=>x!==team?.name))];}
+function options(players,selected){return '<option value="">खिलाड़ी चुनें</option>'+playerNames({players}).map(p=>`<option ${p===selected?'selected':''} value="${esc(p)}">${esc(p)}</option>`).join("");}
+function renderScorecard(sc,title="Scorecard"){
+  const bat=Object.entries(sc?.batters||{}),bowl=Object.entries(sc?.bowlers||{});
+  const totalRuns=bat.reduce((n,[,v])=>n+(Number(v.runs)||0),0);
+  const totalBalls=bowl.reduce((n,[,v])=>n+(Number(v.balls)||0),0);
+  const totalWickets=bowl.reduce((n,[,v])=>n+(Number(v.wickets)||0),0);
+  return `<h4>${esc(title)} • ${totalRuns} रन • ${Math.floor(totalBalls/6)}.${totalBalls%6} ओवर • ${totalWickets} विकेट</h4>
+  <h4>Batting / बल्लेबाजी</h4><table class="scoretable"><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.runs||0}</td><td>${v.balls||0}</td><td>${v.fours||0}</td><td>${v.sixes||0}</td></tr>`).join("")||'<tr><td colspan="5">अभी स्कोर नहीं</td></tr>'}</table>
+  <h4>Bowling / गेंदबाजी</h4><table class="scoretable"><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>${bowl.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${Math.floor((v.balls||0)/6)}.${(v.balls||0)%6}</td><td>${v.runs||0}</td><td>${v.wickets||0}</td></tr>`).join("")||'<tr><td colspan="4">अभी स्कोर नहीं</td></tr>'}</table>`;
+}
+
+function renderHistory(){renderPointsTable();let done=matches.filter(m=>m.status==="Finished").sort((a,b)=>{let ta=a.createdAt?.seconds||0,tb=b.createdAt?.seconds||0;return tb-ta;});$("history").innerHTML=done.length?done.map(m=>{let date=m.createdAt?.toDate?m.createdAt.toDate().toLocaleDateString("en-IN"):"तारीख उपलब्ध नहीं";let first=`${m.innings1Runs??(m.innings===1?m.runs:0)??0}/${m.innings1Wickets??(m.innings===1?m.wickets:0)??0}`;let second=m.innings===2?`${m.runs||0}/${m.wickets||0}`:"—";return `<div class="team"><b>${esc(m.teamA)} vs ${esc(m.teamB)}</b><div>नतीजा: <b>${esc(m.result||"मैच समाप्त")}</b></div><div>पहली पारी: ${first} • दूसरी पारी: ${second}</div><div class="small">तारीख: ${esc(date)}</div>${renderScorecard(m.innings1Scorecard,"पहली पारी का Scorecard")}${renderScorecard(m.innings2Scorecard,"दूसरी पारी का Scorecard")}</div>`;}).join(""):'अभी कोई मैच पूरा नहीं हुआ है।';}
+
+
+
+
+function renderTeamProfiles(){
+ const host=$("teamProfiles");if(!host)return;
+ if(!teams.length){host.innerHTML="अभी कोई टीम नहीं है।";return;}
+ host.innerHTML=teams.map(team=>{
+  const played=matches.filter(m=>m.status==="Finished"&&(m.teamAId===team.id||m.teamBId===team.id||m.teamA===team.name||m.teamB===team.name));
+  let won=0,lost=0,tied=0;
+  played.forEach(m=>{
+   const r=String(m.result||"");
+   const winner=r.includes(m.teamA+" जीती")||r.includes(m.teamA+" ने")?m.teamA:r.includes(m.teamB+" जीती")||r.includes(m.teamB+" ने")?m.teamB:null;
+   if(!winner&&(r.includes("टाई")||r.toLowerCase().includes("tie")))tied++;
+   else if(winner===team.name)won++;else if(winner)lost++;
+  });
+  const tourCount=tournaments.filter(t=>(t.teams||[]).some(x=>x.id===team.id||x.name===team.name)).length;
+  const trophies=matches.filter(m=>m.status==="Finished"&&m.stage==="Final"&&m.tournamentId&&(m.teamAId===team.id||m.teamBId===team.id||m.teamA===team.name||m.teamB===team.name)&&(String(m.result||"").includes(team.name+" जीती")||String(m.result||"").includes(team.name+" ने"))).length;
+  const pct=played.length?(won/played.length*100).toFixed(1):"0.0";
+  const players=(team.players||[]).map(p=>typeof p==="string"?p:(p?.name||p?.playerName||"")).filter(Boolean);
+  return `<div class="team"><h3>🏏 ${esc(team.name)}</h3><div class="status">मैच: <b>${played.length}</b> • जीत: <b>${won}</b> • हार: <b>${lost}</b> • टाई: <b>${tied}</b><br>जीत प्रतिशत: <b>${pct}%</b></div><div class="status">टूर्नामेंट: <b>${tourCount}</b> • जीती ट्रॉफी: <b>${trophies}</b></div><b>खिलाड़ी (${players.length})</b><br>${players.length?players.map(p=>`<span class="player">${esc(p)}</span>`).join(" "):"खिलाड़ियों की सूची उपलब्ध नहीं है।"}</div>`;
+ }).join("");
+ renderTeamPlayerPerformance();
+}
+
+function renderTeamPlayerPerformance(){
+ const host=$("teamPlayerPerformance");if(!host)return;
+ if(!teams.length){host.innerHTML="पहले टीमें बनाएं।";return;}
+ const cards=teams.map(team=>{
+  const stats={};
+  const get=name=>{
+   if(!stats[name])stats[name]={runs:0,wickets:0,matches:new Set(),sixes:0,fours:0};
+   return stats[name];
+  };
+  for(const m of matches){
+   const isA=m.teamAId===team.id||m.teamA===team.name;
+   const isB=m.teamBId===team.id||m.teamB===team.name;
+   if(!isA&&!isB)continue;
+   const innings=[
+    {sc:m.innings1Scorecard||blank(),batTeam:"A"},
+    {sc:m.innings2Scorecard||blank(),batTeam:"B"}
+   ];
+   for(const item of innings){
+    const battingForTeam=(isA&&item.batTeam==="A")||(isB&&item.batTeam==="B");
+    const sc=item.sc||{};
+    if(battingForTeam){
+     Object.entries(sc.batters||{}).forEach(([name,v])=>{
+      const p=get(name);p.runs+=Number(v.runs)||0;p.fours+=Number(v.fours)||0;p.sixes+=Number(v.sixes)||0;p.matches.add(m.id);
+     });
+    }else{
+     Object.entries(sc.bowlers||{}).forEach(([name,v])=>{
+      const p=get(name);p.wickets+=Number(v.wickets)||0;p.matches.add(m.id);
+     });
+    }
+   }
+  }
+  const rows=Object.entries(stats).map(([name,v])=>({name,...v,points:v.runs+v.wickets*20}))
+   .sort((a,b)=>b.points-a.points||b.runs-a.runs||b.wickets-a.wickets||a.name.localeCompare(b.name));
+  const best=rows.find(p=>p.runs>0||p.wickets>0);
+  return `<div class="team"><h3>🏏 ${esc(team.name)}</h3>
+   ${best?`<div class="status">⭐ Best Player: <b>${esc(best.name)}</b> • ${best.runs} रन • ${best.wickets} विकेट</div>`:`<div class="small">अभी इस टीम के खिलाड़ी-वार स्कोरकार्ड उपलब्ध नहीं हैं।</div>`}
+   ${rows.length?`<div style="overflow-x:auto"><table class="scoretable"><tr><th>खिलाड़ी</th><th>मैच</th><th>रन</th><th>चौके</th><th>छक्के</th><th>विकेट</th></tr>${rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.matches.size}</td><td>${p.runs}</td><td>${p.fours}</td><td>${p.sixes}</td><td>${p.wickets}</td></tr>`).join("")}</table></div>`:""}
+  </div>`;
+ });
+ host.innerHTML=cards.join("")+'<p class="small">आँकड़े दर्ज खिलाड़ी-वार स्कोरकार्ड से बनते हैं। Best Player के अंक = रन + (विकेट × 20)। पुराने मैचों में खिलाड़ी-वार स्कोरकार्ड न होने पर उनके आँकड़े यहाँ नहीं जुड़ेंगे।</p>';
+}
+
+let playerProfileRows=[];
+function renderPlayerStats(){
+  const stats={};
+  function row(name){
+    if(!stats[name]) stats[name]={matches:new Set(),runs:0,balls:0,fours:0,sixes:0,outs:0,wickets:0,conceded:0,highest:0,innings:0,notOuts:0,appearances:[]};
+    return stats[name];
+  }
+  for(const m of matches){
+    const innings=[{label:"पहली पारी",sc:m.innings1Scorecard||blank()},{label:"दूसरी पारी",sc:m.innings2Scorecard||blank()}];
+    for(const item of innings){
+      const sc=item.sc||{};
+      for(const [name,v] of Object.entries(sc.batters||{})){
+        const x=row(name); x.matches.add(m.id);
+        const r=Number(v.runs)||0, b=Number(v.balls)||0;
+        x.runs+=r; x.balls+=b; x.fours+=Number(v.fours)||0; x.sixes+=Number(v.sixes)||0;
+        x.highest=Math.max(x.highest,r); x.innings++;
+        const out=v.out===true || v.dismissed===true;
+        if(out)x.outs++;else x.notOuts++;
+        x.appearances.push({match:`${m.teamA} vs ${m.teamB}`,date:m.createdAt?.toDate?m.createdAt.toDate().toLocaleDateString("en-IN"):"",type:"Batting",detail:`${r} रन • ${b} गेंद • ${Number(v.fours)||0} चौके • ${Number(v.sixes)||0} छक्के`});
+      }
+      for(const [name,v] of Object.entries(sc.bowlers||{})){
+        const x=row(name); x.matches.add(m.id);
+        const wk=Number(v.wickets)||0, rr=Number(v.runs)||0, bb=Number(v.balls)||0;
+        x.wickets+=wk; x.conceded+=rr;
+        x.appearances.push({match:`${m.teamA} vs ${m.teamB}`,date:m.createdAt?.toDate?m.createdAt.toDate().toLocaleDateString("en-IN"):"",type:"Bowling",detail:`${Math.floor(bb/6)}.${bb%6} ओवर • ${rr} रन • ${wk} विकेट`});
+      }
+    }
+  }
+  playerProfileRows=Object.entries(stats).map(([name,v])=>({name,...v,matches:v.matches.size,average:v.outs?v.runs/v.outs:null,strike:v.balls?100*v.runs/v.balls:0}));
+  playerProfileRows.sort((a,b)=>b.runs-a.runs||b.wickets-a.wickets||a.name.localeCompare(b.name));
+  $("playerStats").innerHTML=playerProfileRows.length?`<table class="scoretable"><tr><th>खिलाड़ी</th><th>मैच</th><th>रन</th><th>सर्वोच्च</th><th>औसत*</th><th>SR</th><th>4s</th><th>6s</th><th>विकेट</th></tr>${playerProfileRows.map((x,i)=>`<tr><td><button class="secondary" onclick="showPlayerProfile(${i})">${esc(x.name)}</button></td><td>${x.matches}</td><td>${x.runs}</td><td>${x.highest}</td><td>${x.average===null?"—":x.average.toFixed(1)}</td><td>${x.strike.toFixed(1)}</td><td>${x.fours}</td><td>${x.sixes}</td><td>${x.wickets}</td></tr>`).join("")}</table><p class="small">*औसत केवल दर्ज किए गए आउट पर आधारित है। खिलाड़ी का नाम दबाकर प्रोफाइल देखें।</p>`:"अभी खिलाड़ी-वार आँकड़े उपलब्ध नहीं हैं। पहले Live मैच में खिलाड़ी चुनकर स्कोर दर्ज करें।";
+  $("playerProfile").innerHTML="ऊपर Player Statistics में किसी खिलाड़ी के नाम पर टैप करें।";
+  renderPlayerRankings();
+  renderTournamentLeaderboard();
+}
+function renderPlayerRankings(){
+  const rows=playerProfileRows||[];
+  if(!rows.length){$("playerRankings").innerHTML="अभी खिलाड़ी-वार आँकड़े उपलब्ध नहीं हैं। Live मैच में बल्लेबाज और गेंदबाज चुनकर स्कोर दर्ज करें।";return;}
+  function table(title,field,label,scoreFn){
+    const list=rows.filter(x=>(scoreFn?scoreFn(x):Number(x[field])||0)>0).slice().sort((a,b)=>scoreFn?scoreFn(b)-scoreFn(a):(Number(b[field])||0)-(Number(a[field])||0)).slice(0,5);
+    const body = list.length ? `<table class="scoretable"><tr><th>रैंक</th><th>खिलाड़ी</th><th>${label}</th></tr>${list.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${scoreFn ? scoreFn(x) : (Number(x[field]) || 0)}</td></tr>`).join("")}</table>` : `<p class="small">अभी रिकॉर्ड उपलब्ध नहीं है।</p>`;
+    return `<h3>${title}</h3>${body}`;
+  }
+  const allrounder=x=>x.runs+(x.wickets*20);
+  $("playerRankings").innerHTML=table("🥇 टॉप बल्लेबाज","runs","रन")+table("🎯 टॉप गेंदबाज","wickets","विकेट")+table("💥 सबसे ज्यादा छक्के","sixes","छक्के")+table("⭐ ऑलराउंडर रैंकिंग","","पॉइंट",allrounder)+`<p class="small">ऑलराउंडर पॉइंट = रन + (विकेट × 20)। रैंकिंग उपलब्ध खिलाड़ी-वार स्कोरकार्ड के आधार पर अपने-आप अपडेट होती है।</p>`;
+}
+
+function renderTournamentLeaderboard(){
+  const host=$("tournamentLeaderboard");
+  if(!host)return;
+  if(!tournaments.length){
+    host.innerHTML="पहले Tournament Management में टूर्नामेंट बनाएं।";
+    return;
+  }
+  const cards=tournaments.map(t=>{
+    const list=matches.filter(m=>m.tournamentId===t.id);
+    const stats={};
+    const get=(name)=>{
+      if(!stats[name])stats[name]={runs:0,wickets:0,matches:new Set(),sixes:0};
+      return stats[name];
+    };
+    list.forEach(m=>{
+      [m.innings1Scorecard,m.innings2Scorecard].forEach(sc=>{
+        if(!sc)return;
+        Object.entries(sc.batters||{}).forEach(([name,v])=>{
+          const p=get(name);p.runs+=Number(v.runs)||0;p.sixes+=Number(v.sixes)||0;p.matches.add(m.id);
+        });
+        Object.entries(sc.bowlers||{}).forEach(([name,v])=>{
+          const p=get(name);p.wickets+=Number(v.wickets)||0;p.matches.add(m.id);
+        });
+      });
+    });
+    const rows=Object.entries(stats).map(([name,v])=>({name,...v}));
+    const orange=rows.filter(x=>x.runs>0).sort((a,b)=>b.runs-a.runs||b.sixes-a.sixes||a.name.localeCompare(b.name))[0];
+    const purple=rows.filter(x=>x.wickets>0).sort((a,b)=>b.wickets-a.wickets||a.name.localeCompare(b.name))[0];
+    const finished=list.filter(m=>m.status==="Finished").length;
+    return `<div class="team"><h3>🏆 ${esc(t.name)}</h3><div class="small">मैच: ${finished} पूरे / ${list.length} कुल</div>
+      <div class="status">🟠 Orange Cap – सबसे ज्यादा रन<br><b>${orange?esc(orange.name)+" • "+orange.runs+" रन":"अभी रिकॉर्ड उपलब्ध नहीं"}</b></div>
+      <div class="status">🟣 Purple Cap – सबसे ज्यादा विकेट<br><b>${purple?esc(purple.name)+" • "+purple.wickets+" विकेट":"अभी रिकॉर्ड उपलब्ध नहीं"}</b></div>
+    </div>`;
+  });
+  host.innerHTML=cards.join("")+'<p class="small">कैप केवल इसी टूर्नामेंट के मैचों में दर्ज खिलाड़ी-वार स्कोरकार्ड से बनती हैं। बराबरी होने पर फिलहाल अधिक रन/छक्के या विकेट के आधार पर पहला नाम दिखेगा।</p>';
+}
+
+window.showPlayerProfile=i=>{
+  const p=playerProfileRows[i]; if(!p)return;
+  const recent=p.appearances.slice().reverse();
+  const photo=localStorage.getItem(playerPhotoKey(p.name));
+  $("playerProfile").innerHTML=`<h3>${esc(p.name)}</h3><img class="profile-photo" id="playerPhotoPreview" src="${photo||''}" alt="Player photo" style="${photo?'':'display:none'}"><label>खिलाड़ी की फोटो अपलोड करें</label><input type="file" id="playerPhotoFile" accept="image/*"><button onclick="savePlayerPhoto(${i})">फोटो सेव करें</button><p class="small">फोटो इसी मोबाइल और इसी ब्राउज़र में सेव होगी।</p><div class="grid"><div class="status">मैच<br><b>${p.matches}</b></div><div class="status">रन<br><b>${p.runs}</b></div><div class="status">विकेट<br><b>${p.wickets}</b></div><div class="status">सर्वोच्च स्कोर<br><b>${p.highest}</b></div><div class="status">औसत<br><b>${p.average===null?"—":p.average.toFixed(1)}</b></div><div class="status">स्ट्राइक रेट<br><b>${p.strike.toFixed(1)}</b></div><div class="status">चौके<br><b>${p.fours}</b></div><div class="status">छक्के<br><b>${p.sixes}</b></div><div class="status">बल्लेबाजी पारियाँ<br><b>${p.innings}</b></div></div><h4>मैच प्रदर्शन</h4>${recent.length?recent.map(a=>`<div class="status"><b>${esc(a.match)}</b>${a.date?` • ${esc(a.date)}`:""}<br>${a.type}: ${esc(a.detail)}</div>`).join(""):"इस खिलाड़ी का विस्तृत प्रदर्शन अभी उपलब्ध नहीं है।"}<p class="small">यह प्रोफाइल ऐप में दर्ज खिलाड़ी-वार स्कोरकार्ड पर आधारित है।</p>`;
+  $("playerProfile").scrollIntoView({behavior:"smooth",block:"start"});
+};
+function playerPhotoKey(name){return "heroes11_player_photo_"+name.trim().toLowerCase();}
+window.savePlayerPhoto=i=>{
+  const p=playerProfileRows[i],file=$("playerPhotoFile")?.files?.[0];
+  if(!p||!file){alert("पहले खिलाड़ी की फोटो चुनें।");return;}
+  if(!file.type.startsWith("image/")){alert("कृपया image file चुनें।");return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement("canvas"),max=512,scale=Math.min(1,max/Math.max(img.width,img.height));
+      canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      try{const data=canvas.toDataURL("image/jpeg",0.78);localStorage.setItem(playerPhotoKey(p.name),data);const preview=$("playerPhotoPreview");preview.src=data;preview.style.display="block";alert("खिलाड़ी की फोटो सेव हो गई!");}
+      catch(e){alert("फोटो सेव नहीं हो पाई। छोटी फोटो चुनकर फिर कोशिश करें।");}
+    };
+    img.onerror=()=>alert("फोटो खुल नहीं पाई। दूसरी फोटो चुनें।");img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+function renderPointsTable(){
+ let done=matches.filter(m=>m.status==="Finished"), rows={};
+ for(const m of done){for(const name of [m.teamA,m.teamB]){if(!name)continue;rows[name]??={played:0,won:0,lost:0,tied:0,points:0};rows[name].played++;}}
+ for(const m of done){let a=rows[m.teamA],b=rows[m.teamB];if(!a||!b)continue;let result=String(m.result||"");let winner=null;if(result.includes(`${m.teamA} जीती`)||result.includes(`${m.teamA} ने`))winner=m.teamA;else if(result.includes(`${m.teamB} जीती`)||result.includes(`${m.teamB} ने`))winner=m.teamB;else if(result.includes("टाई")||result.toLowerCase().includes("tie")){a.tied++;b.tied++;a.points++;b.points++;}else{let ar=Number(m.innings===1?m.runs:m.innings1Runs)||0,br=Number(m.innings===2?m.runs:0)||0;if(m.innings===2&&br!==ar)winner=br>ar?m.teamB:m.teamA;}
+ if(winner===m.teamA){a.won++;a.points+=2;b.lost++;}else if(winner===m.teamB){b.won++;b.points+=2;a.lost++;}}
+ let sorted=Object.entries(rows).sort((x,y)=>y[1].points-x[1].points||y[1].won-x[1].won||x[0].localeCompare(y[0]));
+ $("pointsTable").innerHTML=sorted.length?`<table class="scoretable"><tr><th>Rank</th><th>Team</th><th>Mat</th><th>W</th><th>L</th><th>T</th><th>Pts</th></tr>${sorted.map(([name,v],i)=>`<tr><td>${i+1}</td><td>${esc(name)}</td><td>${v.played}</td><td>${v.won}</td><td>${v.lost}</td><td>${v.tied}</td><td><b>${v.points}</b></td></tr>`).join("")}</table>`:"अभी पूरे हुए मैच नहीं हैं।";
+}
+
+function renderMatches(){$("matches").innerHTML=matches.length?matches.map(m=>{let inn=m.innings||1,sc=inn===2?m.innings2Scorecard:m.innings1Scorecard,bat=teamFor(m,inn),bowl=opponentFor(m,inn),first=inn===2?`पहली पारी: ${m.innings1Runs||0}/${m.innings1Wickets||0} • लक्ष्य ${m.target||((m.innings1Runs||0)+1)}`:"पहली पारी",over=Math.floor((m.balls||0)/6)+"."+(m.balls||0)%6;return `<div class="match" id="match-${m.id}"><b>${esc(m.teamA)} vs ${esc(m.teamB)}</b><div>${first}</div><div class="score">${m.runs||0}/${m.wickets||0}</div><div>${m.superOver?"⚡ Super Over • ":""}पारी ${inn} • ${over} ओवर • ${m.overs} ओवर • ${esc(m.status)}</div>${m.result?`<b>${esc(m.result)}</b>`:""}${m.status==="Live"?`<div class="small">Batting team players: ${playerNames(bat).join(", ")||"इस टीम में खिलाड़ी नहीं मिले—Teams में खिलाड़ियों के नाम जोड़ें।"}</div><label>Striker</label><select id="s-${m.id}">${options(bat.players,m.striker||"")}</select><label>Non-striker</label><select id="ns-${m.id}">${options(bat.players,m.nonStriker||"")}</select><label>Bowler</label><select id="b-${m.id}">${options(bowl.players,m.bowler||"")}</select><button class="secondary" onclick="savePlayers('${m.id}')">Save Players</button><div class="grid"><button onclick="score('${m.id}',0)">Dot</button><button onclick="score('${m.id}',1)">+1 Run</button><button onclick="score('${m.id}',2)">+2 Runs</button><button onclick="score('${m.id}',3)">+3 Runs</button><button onclick="score('${m.id}',4)">Four</button><button onclick="score('${m.id}',6)">Six</button><button class="danger" onclick="wicket('${m.id}')">Wicket</button></div>`:""}${inn===1&&m.status==="Innings Break"?`<button onclick="startSecond('${m.id}')">Start 2nd Innings</button>`:""}${inn===2&&m.status==="Live"?`<button class="secondary" onclick="finish('${m.id}')">Finish Match</button>`:""}${m.status==="Finished"&&!m.superOver&&String(m.result||"").includes("टाई")?`<button onclick="startSuperOver('${m.id}')">⚡ Start Super Over</button>`:""}${!m.tournamentId&&m.status==="Live"?`<button class="danger" onclick="deleteLiveMatch('${m.id}')">पुराना Live मैच हटाएँ</button>`:""}${renderScorecard(m.innings1Scorecard,"पहली पारी का Scorecard")}${(m.innings===2||m.status==="Finished")?renderScorecard(m.innings2Scorecard,"दूसरी पारी का Scorecard"):""}</div>`;}).join(""):"अभी कोई मैच नहीं है।";}
+window.deleteLiveMatch=async id=>{const m=matches.find(x=>x.id===id);if(!m||m.status!=="Live"||m.tournamentId)return alert("यह मैच हटाने योग्य नहीं है।");if(!confirm(`क्या ${m.teamA} vs ${m.teamB} का यह Live मैच हमेशा के लिए हटाना चाहते हैं?`))return;try{await deleteDoc(doc(db,"matches",id));alert("Live मैच हटा दिया गया।");}catch(e){alert("मैच नहीं हट पाया: "+e.message);}};
+window.savePlayers=async id=>{let m=matches.find(x=>x.id===id);let striker=$("s-"+id).value,nonStriker=$("ns-"+id).value,bowler=$("b-"+id).value;if(!striker||!nonStriker||!bowler)return alert("दो बल्लेबाज और एक गेंदबाज चुनें।");if(striker===nonStriker)return alert("दो अलग बल्लेबाज चुनें।");try{await updateDoc(doc(db,"matches",id),{striker,nonStriker,bowler});alert("खिलाड़ी सेव हो गए।");}catch(e){alert(e.message);}};
+async function addBall(id,r,w=0){let m=matches.find(x=>x.id===id);if(!m||m.status!=="Live")return alert("मैच लाइव नहीं है।");let striker=m.striker,non=m.nonStriker,bowler=m.bowler;if(!striker||!non||!bowler)return alert("पहले दो बल्लेबाज और गेंदबाज चुनकर Save Players दबाएँ।");let inn=m.innings||1,field=inn===2?"innings2Scorecard":"innings1Scorecard",sc=JSON.parse(JSON.stringify(m[field]||blank())),ba=sc.batters,bo=sc.bowlers;ba[striker]??={runs:0,balls:0,fours:0,sixes:0};ba[non]??={runs:0,balls:0,fours:0,sixes:0};bo[bowler]??={runs:0,balls:0,wickets:0};ba[striker].balls++;ba[striker].runs+=r;if(r===4)ba[striker].fours++;if(r===6)ba[striker].sixes++;bo[bowler].balls++;bo[bowler].runs+=r;if(w)bo[bowler].wickets++;let balls=(m.balls||0)+1,runs=(m.runs||0)+r,wickets=(m.wickets||0)+w,patch={runs,wickets,balls,[field]:sc};if(r%2===1)[patch.striker,patch.nonStriker]=[non,striker];if(balls%6===0)[patch.striker,patch.nonStriker]=[patch.nonStriker||non,patch.striker||striker];if(w){patch.striker=non;alert("विकेट दर्ज हुआ। अगले बल्लेबाज का नाम Striker में चुनें और Save Players दबाएँ।");}if(inn===2&&m.target&&runs>=m.target){patch.status="Finished";patch.result=`${m.teamB} ने ${10-wickets} विकेट से जीत हासिल की।`;}else if(wickets>=10||balls>=m.overs*6){if(inn===1)patch.status="Innings Break";else{patch.status="Finished";patch.result=runs>(m.innings1Runs||0)?`${m.teamB} जीती`:runs===(m.innings1Runs||0)?"मैच टाई":`${m.teamA} जीती`;}}try{await updateDoc(doc(db,"matches",id),patch);}catch(e){alert(e.message);}}
+window.score=(id,r)=>addBall(id,r);window.wicket=id=>addBall(id,0,1);
+window.startSecond=async id=>{let m=matches.find(x=>x.id===id);if(!m||m.innings!==1)return;try{await updateDoc(doc(db,"matches",id),{innings1Runs:m.runs||0,innings1Wickets:m.wickets||0,innings1Balls:m.balls||0,target:(m.runs||0)+1,innings:2,runs:0,wickets:0,balls:0,status:"Live",striker:"",nonStriker:"",bowler:""});}catch(e){alert(e.message);}};
+window.finish=async id=>{let m=matches.find(x=>x.id===id);let result=(m.runs||0)>(m.innings1Runs||0)?`${m.teamB} जीती`:(m.runs||0)===(m.innings1Runs||0)?(m.superOver?"Super Over भी टाई":"मैच टाई"): `${m.teamA} जीती`;try{await updateDoc(doc(db,"matches",id),{status:"Finished",result});}catch(e){alert(e.message);}};
+window.startSuperOver=async id=>{const m=matches.find(x=>x.id===id);if(!m||m.status!=="Finished"||m.superOver||!String(m.result||"").includes("टाई"))return alert("यह मैच Super Over के लिए उपलब्ध नहीं है।");if(!confirm("क्या इस टाई मैच के लिए 1-1 ओवर का Super Over शुरू करना है?"))return;try{await updateDoc(doc(db,"matches",id),{regularResult:m.result,regularInnings1Runs:m.innings1Runs??m.runs??0,regularInnings1Wickets:m.innings1Wickets??m.wickets??0,regularInnings1Scorecard:m.innings1Scorecard||blank(),regularInnings2Scorecard:m.innings2Scorecard||blank(),superOver:true,overs:1,innings:1,runs:0,wickets:0,balls:0,innings1Runs:0,innings1Wickets:0,innings1Balls:0,target:0,innings1Scorecard:blank(),innings2Scorecard:blank(),status:"Live",result:"",striker:"",nonStriker:"",bowler:""});alert("Super Over शुरू हो गया।");}catch(e){alert("Super Over शुरू नहीं हुआ: "+e.message);}};
+
+window.openTournament=id=>{
+  const box=$("tour-"+id); if(!box)return;
+  box.style.display=box.style.display==="none"?"block":"none";
+  renderTournamentMatches(id);
+};
+window.createTournamentMatch=async id=>{
+  const t=tournaments.find(x=>x.id===id); if(!t)return;
+  const a=(t.teams||[]).find(x=>x.id===$("ta-"+id).value);
+  const b=(t.teams||[]).find(x=>x.id===$("tb-"+id).value);
+  if(!a||!b)return alert("दोनों टीमें चुनें।");
+  if(a.id===b.id)return alert("दो अलग टीमें चुनें।");
+  try{
+    await addDoc(collection(db,"matches"),{teamAId:a.id,teamA:a.name,teamBId:b.id,teamB:b.name,overs:Number($("ov-"+id).value),runs:0,wickets:0,balls:0,innings:1,status:"Live",innings1Scorecard:blank(),innings2Scorecard:blank(),tournamentId:id,tournamentName:t.name,ownerId:uid,createdAt:serverTimestamp()});
+    alert("टूर्नामेंट मैच बन गया!"); renderTournamentMatches(id);
+  }catch(e){alert(e.message);}
+};
+function tournamentStandings(id){
+ const list=matches.filter(m=>m.tournamentId===id&&m.status==="Finished"&&m.stage!=="Semifinal"&&m.stage!=="Final");
+ const t=tournaments.find(x=>x.id===id),rows={};
+ (t?.teams||[]).forEach(team=>rows[team.name]={played:0,won:0,lost:0,tied:0,points:0,runsFor:0,ballsFor:0,runsAgainst:0,ballsAgainst:0,nrr:0});
+ list.forEach(m=>{
+  const a=rows[m.teamA],b=rows[m.teamB];if(!a||!b)return;
+  a.played++;b.played++;
+  const r1=Number(m.innings1Runs)||0,r2=Number(m.runs)||0,quota=Math.max(1,Number(m.overs)||20)*6;
+  const balls1=Number(m.innings1Balls)||Object.values(m.innings1Scorecard?.batters||{}).reduce((s,p)=>s+(Number(p.balls)||0),0);
+  const balls2=Number(m.balls)||Object.values(m.innings2Scorecard?.batters||{}).reduce((s,p)=>s+(Number(p.balls)||0),0);
+  const faced1=Number(m.innings1Wickets)>=10?quota:(balls1||quota);
+  const faced2=Number(m.wickets)>=10?quota:(balls2||quota);
+  a.runsFor+=r1;a.ballsFor+=faced1;a.runsAgainst+=r2;a.ballsAgainst+=faced2;
+  b.runsFor+=r2;b.ballsFor+=faced2;b.runsAgainst+=r1;b.ballsAgainst+=faced1;
+  const result=String(m.result||"");
+  const winner=result.includes(m.teamA+" जीती")||result.includes(m.teamA+" ने")?m.teamA:
+    result.includes(m.teamB+" जीती")||result.includes(m.teamB+" ने")?m.teamB:null;
+  if(!winner&&(result.includes("टाई")||result.toLowerCase().includes("tie"))){a.tied++;b.tied++;a.points++;b.points++;}
+  else if(winner===m.teamA){a.won++;a.points+=2;b.lost++;}
+  else if(winner===m.teamB){b.won++;b.points+=2;a.lost++;}
+ });
+ Object.values(rows).forEach(v=>{
+  const of=v.ballsFor/6,oa=v.ballsAgainst/6;
+  v.nrr=of>0&&oa>0?(v.runsFor/of-v.runsAgainst/oa):0;
+ });
+ return Object.entries(rows).sort((a,b)=>b[1].points-a[1].points||b[1].nrr-a[1].nrr||b[1].won-a[1].won||a[0].localeCompare(b[0]));
+}
+window.generateSemifinals=async id=>{
+ const t=tournaments.find(x=>x.id===id);if(!t)return;
+ const existing=matches.filter(m=>m.tournamentId===id&&m.stage==="Semifinal");
+ if(existing.length){alert("सेमीफाइनल पहले से बने हुए हैं।");return;}
+ const standings=tournamentStandings(id);
+ if(standings.length<4){alert("सेमीफाइनल के लिए कम-से-कम 4 टीमें चाहिए।");return;}
+ const top=standings.slice(0,4);
+ if(top.some(x=>x[1].played===0)){alert("पहले लीग मैच पूरे करें, ताकि अंक तालिका बन सके।");return;}
+ try{for(const [a,b,label] of [[top[0][0],top[3][0],"Semi-final 1"],[top[1][0],top[2][0],"Semi-final 2"]]){
+  const ta=t.teams.find(x=>x.name===a),tb=t.teams.find(x=>x.name===b);
+  await addDoc(collection(db,"matches"),{teamAId:ta.id,teamA:a,teamBId:tb.id,teamB:b,overs:20,runs:0,wickets:0,balls:0,innings:1,status:"Live",innings1Scorecard:blank(),innings2Scorecard:blank(),tournamentId:id,tournamentName:t.name,stage:"Semifinal",stageName:label,ownerId:uid,createdAt:serverTimestamp()});
+ }alert("दोनों सेमीफाइनल मैच बन गए!");}catch(e){alert(e.message);}
+};
+window.generateFinal=async id=>{
+ const t=tournaments.find(x=>x.id===id);if(!t)return;
+ if(matches.some(m=>m.tournamentId===id&&m.stage==="Final")){alert("फाइनल पहले से बन चुका है।");return;}
+ const semis=matches.filter(m=>m.tournamentId===id&&m.stage==="Semifinal");
+ if(semis.length!==2||semis.some(m=>m.status!=="Finished")){alert("पहले दोनों सेमीफाइनल मैच पूरे करें।");return;}
+ const winners=semis.map(m=>{let r=String(m.result||"");if(r.includes(m.teamA+" जीती")||r.includes(m.teamA+" ने"))return {id:m.teamAId,name:m.teamA};if(r.includes(m.teamB+" जीती")||r.includes(m.teamB+" ने"))return {id:m.teamBId,name:m.teamB};return null;});
+ if(winners.some(x=>!x)){alert("किसी सेमीफाइनल का नतीजा स्पष्ट नहीं है (टाई हो सकता है)।");return;}
+ try{await addDoc(collection(db,"matches"),{teamAId:winners[0].id,teamA:winners[0].name,teamBId:winners[1].id,teamB:winners[1].name,overs:20,runs:0,wickets:0,balls:0,innings:1,status:"Live",innings1Scorecard:blank(),innings2Scorecard:blank(),tournamentId:id,tournamentName:t.name,stage:"Final",stageName:"Final",ownerId:uid,createdAt:serverTimestamp()});alert("फाइनल मैच बन गया!");}catch(e){alert(e.message);}
+};
+window.renderTournamentMatches=id=>{
+ const box=$("tourmatches-"+id); if(!box)return;
+ const list=matches.filter(m=>m.tournamentId===id);
+ box.innerHTML=list.length?list.map(m=>`<div class="status"><b>${esc(m.stageName||"League Match")}: ${esc(m.teamA)} vs ${esc(m.teamB)}</b><div>${m.runs||0}/${m.wickets||0}</div><div>${esc(m.status||"")}${m.result?" • "+esc(m.result):""}</div><button onclick="openMatchScoring('${m.id}')">स्कोरिंग खोलें</button></div>`).join(""):"अभी कोई मैच नहीं है।";
+ const standingsBox=$("tourstandings-"+id);
+ if(standingsBox){
+  const standings=tournamentStandings(id);
+  standingsBox.innerHTML=standings.length?`<div style="overflow-x:auto"><table class="scoretable"><tr><th>Rank</th><th>Team</th><th>M</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th></tr>${standings.map(([name,v],i)=>`<tr><td>${i+1}</td><td>${esc(name)}</td><td>${v.played}</td><td>${v.won}</td><td>${v.lost}</td><td>${v.tied}</td><td><b>${v.points}</b></td><td>${v.nrr>=0?"+":""}${v.nrr.toFixed(3)}</td></tr>`).join("")}</table></div><p class="small">क्रम: अंक, फिर NRR। NRR केवल पूरे हुए लीग मैचों से निकाला जाता है; सेमीफाइनल और फाइनल अलग रखे जाते हैं।</p>`:"अंक तालिका उपलब्ध नहीं है।";
+ }
+
+
+ const awardBox=$("tournamentChampion-"+id);
+ if(awardBox){
+  const finalMatch=list.find(m=>String(m.stage||"").toLowerCase()==="final" ||
+    String(m.stageName||"").toLowerCase()==="final");
+  let champName=null, runnerName=null;
+  if(finalMatch && finalMatch.status==="Finished"){
+   const result=String(finalMatch.result||"").trim();
+   if(result.includes(finalMatch.teamA)) { champName=finalMatch.teamA; runnerName=finalMatch.teamB; }
+   else if(result.includes(finalMatch.teamB)) { champName=finalMatch.teamB; runnerName=finalMatch.teamA; }
+   else if(result.includes("टाई") || result.toLowerCase().includes("tie")){
+    awardBox.innerHTML='<h3>🤝 फाइनल मैच टाई रहा</h3><p>विजेता तय करने के लिए सुपर ओवर या निर्णय दर्ज करें।</p>';
+   }
+  }
+  if(champName){
+   awardBox.innerHTML=`<h2>🥇 CHAMPION</h2><h3>${esc(champName)}</h3><h3>🥈 RUNNER-UP</h3><p><b>${esc(runnerName)}</b></p><p>फाइनल: ${esc(finalMatch.teamA)} vs ${esc(finalMatch.teamB)}</p><p>परिणाम: ${esc(finalMatch.result||"Finished")}</p><p>कुल मैच: ${list.filter(m=>m.status==="Finished").length} पूरे / ${list.length} दर्ज</p>`;
+  }else if(!(finalMatch && String(finalMatch.result||"").includes("टाई"))){
+   awardBox.innerHTML='<p>फाइनल मैच पूरा होने पर Champion और Runner-up यहाँ दिखाई देंगे।</p>';
+  }
+ }
+
+ const bracket=$("bracket-"+id);if(bracket){const semis=list.filter(m=>m.stage==="Semifinal"),final=list.find(m=>m.stage==="Final");bracket.innerHTML=`<div class="small">सेमीफाइनल: ${semis.length}/2 पूरे • फाइनल: ${final?(final.status==="Finished"?"पूरा":"बन गया"):"अभी नहीं बना"}</div>`;}
+};
+
+window.openMatchScoring=id=>{const el=$("match-"+id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.style.outline="3px solid #16a34a";setTimeout(()=>el.style.outline="",2500);}else{alert("मैच स्कोरिंग सूची में नहीं मिला।");}};
+</script></body></html>
